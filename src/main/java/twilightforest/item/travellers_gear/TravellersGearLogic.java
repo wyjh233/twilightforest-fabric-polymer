@@ -128,7 +128,12 @@ public class TravellersGearLogic {
 		TravellersWingsAttachment attachment = player.getAttachedOrCreate(TFDataAttachments.TRAVELLERS_WINGS);
 		long dt = player.level().getGameTime() - attachment.lastSidestepTime;
 		if (TravellersModifiersManager.isModifierActive(player, leggingsStack, TravellersModifiersManager.SIDESTEP_MODIFIER) && dt > cooldown && attachment.shouldPlaySideStepCooldownSound) {
-			player.level().playLocalSound(player.blockPosition(), TFSounds.SIDE_STEP_CHARGED.value(), player.getSoundSource(), 1F, player.getVoicePitch(), false);
+			if (player instanceof ServerPlayer serverPlayer) {
+				serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundEntityPacket(
+					TFSounds.SIDE_STEP_CHARGED, player.getSoundSource(), player, 1F, player.getVoicePitch(), player.getRandom().nextLong()));
+			} else {
+				player.level().playLocalSound(player.blockPosition(), TFSounds.SIDE_STEP_CHARGED.value(), player.getSoundSource(), 1F, player.getVoicePitch(), false);
+			}
 			attachment.shouldPlaySideStepCooldownSound = false;
 		}
 	}

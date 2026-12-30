@@ -60,6 +60,8 @@
     "PistonStructureResolverMixin",
     "PlayerAdvancementsMixin",
     "PlayerMixin",
+    "PolymerConnectionMixin",
+    "PolymerPlayerInputMixin",
     "PowderSnowBlockMixin",
     "ProjectileUtilMixin",
     "ProjectileWeaponItemMixin",

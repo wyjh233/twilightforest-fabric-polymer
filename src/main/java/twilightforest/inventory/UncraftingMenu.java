@@ -122,6 +122,22 @@ public class UncraftingMenu extends AbstractCraftingMenu {
 		}
 	}
 
+	public void cycleOperation(int operation) {
+		switch (operation) {
+			case 0 -> this.unrecipeInCycle++;
+			case 1 -> this.unrecipeInCycle--;
+			case 2 -> { if (!TFCommon.config().getDisableIngredientSwitching()) this.ingredientsInCycle++; }
+			case 3 -> { if (!TFCommon.config().getDisableIngredientSwitching()) this.ingredientsInCycle--; }
+			case 4 -> this.recipeInCycle++;
+			case 5 -> this.recipeInCycle--;
+			default -> throw new IllegalArgumentException("无效拆解台操作：" + operation);
+		}
+		this.slotsChanged(operation < 4 ? this.tinkerInput : this.getCraftSlots());
+	}
+
+	public int uncraftingCost() { return this.calculateUncraftingCost(); }
+	public int recraftingCost() { return this.calculateRecraftingCost(); }
+
 	@Override
 	public void slotsChanged(Container inventory) {
 		if (!(this.level instanceof ServerLevel))

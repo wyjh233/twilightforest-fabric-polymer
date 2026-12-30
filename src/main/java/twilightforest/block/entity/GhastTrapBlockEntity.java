@@ -16,7 +16,6 @@ import twilightforest.block.GhastTrapBlock;
 import twilightforest.entity.boss.UrGhast;
 import twilightforest.entity.monster.CarminiteGhastling;
 import twilightforest.init.TFBlockEntities;
-import twilightforest.init.TFBlocks;
 import twilightforest.init.TFParticleType;
 import twilightforest.init.TFSounds;
 
@@ -59,37 +58,38 @@ public class GhastTrapBlockEntity extends BlockEntity {
 		int chargeLevel = Math.min(3, te.dyingGhasts.size());
 		te.counter++;
 
-		if (level.isClientSide()) {
+		if (level instanceof ServerLevel serverLevel) {
 			// occasionally make a redstone line to a mini ghast
 			if (te.counter % 20 == 0 && !nearbyGhasts.isEmpty()) {
-				te.makeParticlesTo(level, nearbyGhasts.get(te.rand.nextInt(nearbyGhasts.size())).getEyePosition());
+				te.makeParticlesTo(serverLevel, nearbyGhasts.get(te.rand.nextInt(nearbyGhasts.size())).getEyePosition());
 			}
 			if (chargeLevel >= 1 && te.counter % 10 == 0) {
-				TFBlocks.GHAST_TRAP.value().sparkle(level, pos);
-				level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 1.5D, pos.getZ() + 0.5D, TFSounds.GHAST_TRAP_AMBIENT.value(), SoundSource.BLOCKS, 1.0F, 1.0F, false);
+				serverLevel.sendParticles(TFParticleType.GHAST_TRAP.value(), pos.getX() + 0.5D, pos.getY() + 1.1D, pos.getZ() + 0.5D, 4, 0.35D, 0.15D, 0.35D, 0.0D);
+				level.playSound(null, pos, TFSounds.GHAST_TRAP_AMBIENT.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 			}
-			if (chargeLevel >= 2) {
-				level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.1 + te.rand.nextFloat() * 0.8, pos.getY() + 1.05, pos.getZ() + 0.1 + te.rand.nextFloat() * 0.8, (te.rand.nextFloat() - te.rand.nextFloat()) * 0.05, 0.00, (te.rand.nextFloat() - te.rand.nextFloat()) * 0.05);
-				if (te.counter % 10 == 0) {
-					level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 1.5D, pos.getZ() + 0.5D, TFSounds.GHAST_TRAP_AMBIENT.value(), SoundSource.BLOCKS, 1.2F, 0.8F, false);
+			if (chargeLevel >= 2 && te.counter % 4 == 0) {
+				serverLevel.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 2, 0.3, 0.05, 0.3, 0.02);
+				if (te.counter % 12 == 0) {
+					level.playSound(null, pos, TFSounds.GHAST_TRAP_AMBIENT.value(), SoundSource.BLOCKS, 1.2F, 0.8F);
 				}
 			}
-			if (chargeLevel == 3) {
-				level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.1 + te.rand.nextFloat() * 0.8, pos.getY() + 1.05, pos.getZ() + 0.1 + te.rand.nextFloat() * 0.8, (te.rand.nextFloat() - te.rand.nextFloat()) * 0.05, 0.05, (te.rand.nextFloat() - te.rand.nextFloat()) * 0.05);
-				TFBlocks.GHAST_TRAP.value().sparkle(level, pos);
-				if (te.counter % 5 == 0) {
-					level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 1.5D, pos.getZ() + 0.5D, TFSounds.GHAST_TRAP_AMBIENT.value(), SoundSource.BLOCKS, 1.5F, 2F, false);
+			if (chargeLevel == 3 && te.counter % 4 == 0) {
+				serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.03);
+				if (te.counter % 8 == 0) {
+					level.playSound(null, pos, TFSounds.GHAST_TRAP_AMBIENT.value(), SoundSource.BLOCKS, 1.5F, 2.0F);
 				}
 			}
 		}
 	}
 
 	private void makeParticlesTo(Level level, Vec3 to) {
+		if (!(level instanceof ServerLevel serverLevel)) return;
 		Vec3 top = Vec3.atBottomCenterOf(this.getBlockPos().above());
-		Vec3 diff = top.subtract(to);
-
-		for (int i = 0; i < 5; i++) {
-			level.addParticle(TFParticleType.GHAST_TRAP.value(), top.x, top.y, top.z, -diff.x, -diff.y, -diff.z);
+		for (int i = 1; i <= 5; i++) {
+			double t = i / 6.0;
+			serverLevel.sendParticles(TFParticleType.GHAST_TRAP.value(),
+				top.x + (to.x - top.x) * t, top.y + (to.y - top.y) * t, top.z + (to.z - top.z) * t,
+				1, 0.05D, 0.05D, 0.05D, 0.0D);
 		}
 	}
 
@@ -114,36 +114,26 @@ public class GhastTrapBlockEntity extends BlockEntity {
 	private void tickActive(Level level, BlockPos pos, BlockState state, GhastTrapBlockEntity te) {
 		++te.counter;
 
-		if (level.isClientSide()) {
-			// smoke when done
+		if (level instanceof ServerLevel serverLevel) {
+			// 服务端广播激活光束粒子与音效
 			if (te.counter > 100 && te.counter % 4 == 0) {
-				level.addParticle(TFParticleType.HUGE_SMOKE.value(), pos.getX() + 0.5, pos.getY() + 0.95, pos.getZ() + 0.5, Math.cos(te.counter / 10.0) * 0.05, 0.25D, Math.sin(te.counter / 10.0) * 0.05);
-			} else if (te.counter < 100) {
+				serverLevel.sendParticles(TFParticleType.HUGE_SMOKE.value(), pos.getX() + 0.5, pos.getY() + 0.95, pos.getZ() + 0.5, 2, 0.1, 0.25, 0.1, 0.05);
+			} else if (te.counter < 100 && te.counter % 2 == 0) {
 				double x = pos.getX() + 0.5D;
 				double y = pos.getY() + 1.0D;
 				double z = pos.getZ() + 0.5D;
-
-				double dx = Math.cos(te.counter / 10.0) * 2.5;
-				double dy = 20D;
-				double dz = Math.sin(te.counter / 10.0) * 2.5;
-
-				level.addParticle(TFParticleType.GHAST_TRAP.value(), x, y, z, dx, dy, dz);
-				level.addParticle(TFParticleType.GHAST_TRAP.value(), x, y, z, -dx, dy, -dz);
-				level.addParticle(TFParticleType.GHAST_TRAP.value(), x, y, z, -dx, dy / 2, dz);
-				level.addParticle(TFParticleType.GHAST_TRAP.value(), x, y, z, dx, dy / 2, -dz);
-				level.addParticle(TFParticleType.GHAST_TRAP.value(), x, y, z, dx / 2, dy / 4, dz / 2);
-				level.addParticle(TFParticleType.GHAST_TRAP.value(), x, y, z, -dx / 2, dy / 4, -dz / 2);
+				for (int step = 1; step <= 4; step++) {
+					serverLevel.sendParticles(TFParticleType.GHAST_TRAP.value(), x, y + step * 3.5, z, 3, 1.2, 1.0, 1.2, 0.0);
+				}
+			}
+			if (te.counter == 1) {
+				level.playSound(null, pos, TFSounds.GHAST_TRAP_WARMUP.value(), SoundSource.BLOCKS, 1.0F, 4.0F);
+			} else if (te.counter == 30 || te.counter == 55) {
+				level.playSound(null, pos, TFSounds.GHAST_TRAP_ON.value(), SoundSource.BLOCKS, 1.0F, 4.0F);
+			} else if (te.counter == 80) {
+				level.playSound(null, pos, TFSounds.GHAST_TRAP_SPINDOWN.value(), SoundSource.BLOCKS, 1.0F, 4.0F);
 			}
 
-			// appropriate sound
-			if (te.counter < 30) {
-				level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 1.5D, pos.getZ() + 0.5D, TFSounds.GHAST_TRAP_WARMUP.value(), SoundSource.BLOCKS, 1.0F, 4.0F, false);
-			} else if (te.counter < 80) {
-				level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 1.5D, pos.getZ() + 0.5D, TFSounds.GHAST_TRAP_ON.value(), SoundSource.BLOCKS, 1.0F, 4.0F, false);
-			} else {
-				level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 1.5D, pos.getZ() + 0.5D, TFSounds.GHAST_TRAP_SPINDOWN.value(), SoundSource.BLOCKS, 1.0F, 4.0F, false);
-			}
-		} else {
 			// trap nearby ghasts
 			AABB aabb = new AABB(Vec3.atCenterOf(pos.above(16)), Vec3.atCenterOf(pos.above(16).offset(1, 1, 1))).inflate(6D, 16D, 6D);
 			List<Mob> nearbyGhasts = level.getEntitiesOfClass(Mob.class, aabb, mob -> mob instanceof Ghast || mob instanceof UrGhast);

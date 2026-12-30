@@ -25,7 +25,7 @@ public class CicadaBlockEntity extends BlockEntity {
 	}
 
 	public static void tick(Level level, BlockPos pos, BlockState state, CicadaBlockEntity te) {
-		if (level.isClientSide()) {
+		if (!level.isClientSide()) {
 			if (te.yawDelay > 0) {
 				te.yawDelay--;
 			} else {
@@ -73,13 +73,13 @@ public class CicadaBlockEntity extends BlockEntity {
 			double rx = this.getBlockPos().getX() + this.getLevel().getRandom().nextFloat();
 			double ry = this.getBlockPos().getY() + this.getLevel().getRandom().nextFloat();
 			double rz = this.getBlockPos().getZ() + this.getLevel().getRandom().nextFloat();
-			this.getLevel().addParticle(ParticleTypes.NOTE, rx, ry, rz, 0.0D, 0.0D, 0.0D);
+			((net.minecraft.server.level.ServerLevel) this.getLevel()).sendParticles(ParticleTypes.NOTE, rx, ry, rz, 1, 0.0D, 0.0D, 0.0D, 0.0D);
 		}
 	}
 
 	private void playSong() {
 		if (!TFCommon.config().getSilentCicadas()) {
-			this.getLevel().playLocalSound(this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ(), TFSounds.CICADA.value(), SoundSource.NEUTRAL, 1.0f, (this.getLevel().getRandom().nextFloat() - this.getLevel().getRandom().nextFloat()) * 0.2F + 1.0F, false);
+			this.getLevel().playSound(null, this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ(), TFSounds.CICADA.value(), SoundSource.NEUTRAL, 1.0f, (this.getLevel().getRandom().nextFloat() - this.getLevel().getRandom().nextFloat()) * 0.2F + 1.0F);
 		}
 	}
 }

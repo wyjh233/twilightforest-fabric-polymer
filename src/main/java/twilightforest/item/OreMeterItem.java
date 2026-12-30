@@ -54,14 +54,21 @@ public class OreMeterItem extends Item {
 		if (!newScan.isFinished()) {
 			stack.set(TFDataComponents.ORE_LOADING.value(), newScan.getTickProgress());
 			stack.set(TFDataComponents.ORE_SCANNING.value(), newScan);
+			if (owner instanceof ServerPlayer sp) {
+				twilightforest.compat.polymer.TFVanillaOreMeter.notifyProgress(sp, newScan.getTickProgress(), LOAD_TIME + getRange(stack) * 25);
+			}
 			return;
 		}
 
 		// Scanning completed, save results to item
-		stack.set(TFDataComponents.ORE_DATA.value(), OreScannerData.create(newScan.getResults(stack.get(TFDataComponents.ORE_FILTER.value())), newScan.centerChunkPos(), newScan.getVolume(level), getRange(stack)));
+		OreScannerData result = OreScannerData.create(newScan.getResults(stack.get(TFDataComponents.ORE_FILTER.value())), newScan.centerChunkPos(), newScan.getVolume(level), getRange(stack));
+		stack.set(TFDataComponents.ORE_DATA.value(), result);
 
 		stack.remove(TFDataComponents.ORE_LOADING.value());
 		stack.remove(TFDataComponents.ORE_SCANNING.value());
+		if (owner instanceof ServerPlayer sp) {
+			twilightforest.compat.polymer.TFVanillaOreMeter.notifyScanResult(sp, stack, result);
+		}
 	}
 
 	@Override

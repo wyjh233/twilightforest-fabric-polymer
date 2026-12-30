@@ -1,0 +1,82 @@
+{
+  "type": "minecraft:multi_action",
+  "title": "暮色森林快捷菜单",
+  "external_title": "暮色森林",
+  "can_close_with_escape": true,
+  "pause": false,
+  "after_action": "close",
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": "支持中/英文搜索暮色森林物品，或一键操作旅行者装备。纯原版客户端按 G 或 ESC 均可随时打开本菜单。"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "minecraft:text",
+      "key": "query",
+      "label": "搜索物品（留空直接浏览全部分类）",
+      "label_visible": true,
+      "width": 240,
+      "initial": "",
+      "max_length": 64
+    }
+  ],
+  "columns": 2,
+  "actions": [
+    {
+      "label": "打开暮色物品浏览器",
+      "tooltip": "创造模式可直接取物，生存模式可查阅图鉴与搜索",
+      "width": 145,
+      "action": {
+        "type": "minecraft:dynamic/custom",
+        "id": "twilightforest:open_creative"
+      }
+    },
+    {
+      "label": "按关键字搜索物品",
+      "tooltip": "按上方输入的中/英文关键字筛选全部暮色物品",
+      "width": 145,
+      "action": {
+        "type": "minecraft:dynamic/custom",
+        "id": "twilightforest:search_items"
+      }
+    },
+    {
+      "label": "旅行者装备操作栏",
+      "tooltip": "打开装备操作界面（快捷栏交换、红线透视、矿石计数器等）",
+      "width": 145,
+      "action": {
+        "type": "minecraft:dynamic/custom",
+        "id": "twilightforest:open_equipment"
+      }
+    },
+    {
+      "label": "切换红线透视",
+      "tooltip": "需佩戴带有「红线透视」修饰符的旅行者护目镜",
+      "width": 145,
+      "action": {
+        "type": "minecraft:dynamic/custom",
+        "id": "twilightforest:toggle_red_thread"
+      }
+    },
+    {
+      "label": "交换旅行者快捷栏",
+      "tooltip": "需佩戴带有「快捷栏交换」修饰符的旅行者腰带",
+      "width": 145,
+      "action": {
+        "type": "minecraft:dynamic/custom",
+        "id": "twilightforest:swap_hotbar"
+      }
+    },
+    {
+      "label": "切换护目镜地图",
+      "tooltip": "循环切换旅行者护目镜展示的地图槽位",
+      "width": 145,
+      "action": {
+        "type": "minecraft:dynamic/custom",
+        "id": "twilightforest:cycle_map"
+      }
+    }
+  ]
+}

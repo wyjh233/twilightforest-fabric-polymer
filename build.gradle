@@ -51,12 +51,24 @@ configurations {
 }
 
 shadowJar {
+	dependsOn tasks.named('jar')
 	mustRunAfter jar
 	archiveClassifier.set('universal')
 	configurations = [project.configurations.shade]
 	relocate(new SimpleRelocator('tamaized', 'twilightforest')) {
 		exclude 'twilightforest.**'
 	}
+	from(tasks.named('jar').map { zipTree(it.archiveFile) }) {
+		include 'META-INF/jars/**'
+		include 'fabric.mod.json'
+	}
+	// 丢弃原始 main 输出与 beanification 内未写入嵌套 jars 的 fabric.mod.json，仅保留 Loom 处理后的唯一一份。
+	filesMatching('fabric.mod.json') { details ->
+		if (!details.file.getText('UTF-8').contains('"jars"')) {
+			details.exclude()
+		}
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 def secrets = new Properties()
@@ -151,6 +163,8 @@ jar {
 }
 
 repositories {
+	mavenLocal()
+	maven { url = "https://maven.nucleoid.xyz/" }
 	maven {
 		name 'Tama\'s Maven' // Beanification
 		url 'https://maven.tamaized.com/releases/'
@@ -180,6 +194,10 @@ repositories {
 }
 
 dependencies {
+	testImplementation platform("org.junit:junit-bom:5.13.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
 	// TODO: Would be great to publish this on Maven at some point so we don't have to use files
 	// Beanification
 	def beanification = files("libs/beanification-fabric-connector-${project.beanification_version}.jar")
@@ -190,9 +208,10 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.base_minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation(include("eu.pb4:polymer-bundled:${project.polymer_version}"))
 
 	// Compatibility
-	implementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_port_version}"
+	include(implementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_port_version}"))
 	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 	implementation "mezz.jei:jei-${project.base_minecraft_version}-fabric:${project.jei_version}"
 	implementation "curse.maven:jade-324717:9042194"
@@ -295,8 +314,9 @@ tasks.register('generateModJson', FabricModJsonV1Task) {
 		]
 		licenses = ["GNU LESSER GENERAL PUBLIC LICENSE Version 2.1"]
 		icon("twilightforest_icon.png")
-		environment = "*"
+		environment = "server"
 		entrypoint("main", "twilightforest.TFCommon")
+		entrypoint("server", "twilightforest.compat.polymer.TFPolymer")
 		entrypoint("client", "twilightforest.TFClient")
 		entrypoint("fabric-datagen", "twilightforest.datagen.DataGenerators")
 		entrypoint("jei_mod_plugin", "twilightforest.compat.jei.JEICompat")
@@ -322,3 +342,65 @@ tasks.register('sourceJar', Jar) {
 }
 
 build.dependsOn shadowJar
+
+tasks.named("test") { useJUnitPlatform() }
+
+// 仅构建工具使用客户端几何 API；导出结果才进入服务端 JAR。
+sourceSets {
+	modelExport {
+		java.srcDir 'src/modelExport/java'
+		java.srcDir layout.buildDirectory.dir('generated/polymer-model-export')
+		compileClasspath = sourceSets.main.compileClasspath + sourceSets.main.output.classesDirs
+		runtimeClasspath = output + compileClasspath + configurations.runtimeClasspath
+	}
+	main.resources.srcDir layout.buildDirectory.dir('generated/polymer-resources')
+}
+
+// 直接复用客户端注册的模型工厂，模型新增时构建工具同步获取，避免维护第二份几何定义。
+tasks.register('generatePolymerModelFactories') {
+	def input = layout.projectDirectory.file('src/main/java/twilightforest/TFClient.java')
+	def destination = layout.buildDirectory.file('generated/polymer-model-export/twilightforest/compat/polymer/export/TFModelFactories.java')
+	inputs.file input
+	outputs.file destination
+	doLast {
+		def source = input.asFile.getText('UTF-8')
+		int start = source.indexOf('ModelLayerRegistry.registerModelLayer(')
+		if (start < 0) throw new GradleException('没有找到原始模型工厂注册语句')
+		int end = source.indexOf('ParticleProviderRegistry.getInstance().register(', start)
+		if (end < 0) throw new GradleException('没有找到原始模型工厂注册边界')
+		def body = source.substring(start, end)
+		body = body.replaceAll(/ModelLayerRegistry\.registerModelLayer\(TFModelLayers\.([A-Z_]+)(?:\.(head|chest|legs|feet)\(\))?,/) { all, name, part ->
+			'layers.put("' + name + (part ? '_' + part.toUpperCase(Locale.ROOT) : '') + '",'
+		}
+		if (body.contains('ModelLayerRegistry.registerModelLayer')) throw new GradleException('存在未解析的模型工厂注册项')
+		def imports = source.readLines().findAll { it.startsWith('import ') }.join('\n')
+		def file = destination.get().asFile
+		file.parentFile.mkdirs()
+		file.setText('package twilightforest.compat.polymer.export;\n' + imports + '''
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.function.Supplier;
+public final class TFModelFactories {
+ public static Map<String, Supplier<LayerDefinition>> create() {
+  Map<String, Supplier<LayerDefinition>> layers = new LinkedHashMap<>();
+''' + body + '\nreturn layers;\n}\n}\n', 'UTF-8')
+	}
+}
+
+tasks.named('compileModelExportJava') { dependsOn tasks.named('generatePolymerModelFactories') }
+
+tasks.register('exportPolymerModels', JavaExec) {
+	dependsOn tasks.named('compileModelExportJava')
+	classpath = sourceSets.modelExport.runtimeClasspath
+	mainClass = 'twilightforest.compat.polymer.export.TFModelExporter'
+	args layout.buildDirectory.dir('generated/polymer-resources').get().asFile.absolutePath
+	args new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${base_minecraft_version}/minecraft-client.jar").absolutePath
+	inputs.files(fileTree('src/generated/resources/data/twilightforest/twilight') { include '*_variant/**' })
+	inputs.files(fileTree('src/main/resources/assets/twilightforest/textures/item/travellers_modifiers'))
+	inputs.files(sourceSets.main.output.classesDirs)
+	inputs.files(sourceSets.modelExport.output)
+	outputs.dir layout.buildDirectory.dir('generated/polymer-resources')
+}
+
+tasks.named('processResources') { dependsOn tasks.named('exportPolymerModels') }

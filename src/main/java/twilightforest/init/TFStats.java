@@ -1,18 +1,12 @@
 package twilightforest.init;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatFormatter;
-import net.minecraft.stats.Stats;
 import twilightforest.TFCommon;
-import twilightforest.fabric.util.RegistryUtil;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class TFStats {
-
-	private static final List<Runnable> STAT_SETUP = new ArrayList<>();
 
 	public static final Holder<Identifier> BUGS_SQUISHED = makeTFStat("bugs_squished");
 	public static final Holder<Identifier> UNCRAFTING_TABLE_INTERACTIONS = makeTFStat("uncrafting_table_interactions");
@@ -26,13 +20,11 @@ public class TFStats {
 	public static final Holder<Identifier> TF_SHIELDS_BROKEN = makeTFStat("tf_shields_broken");
 
 	private static Holder<Identifier> makeTFStat(String key) {
-		Identifier identifier = TFCommon.prefix(key);
-		STAT_SETUP.add(() -> Stats.CUSTOM.get(identifier, StatFormatter.DEFAULT));
-		return RegistryUtil.registerCustomStat(key, identifier);
+		Identifier identifier = eu.pb4.polymer.core.api.other.PolymerStat.registerStat(TFCommon.prefix(key), StatFormatter.DEFAULT);
+		return BuiltInRegistries.CUSTOM_STAT.get(identifier).orElseThrow();
 	}
 
 	public static void register() {
-		STAT_SETUP.forEach(Runnable::run);
 		TFCommon.LOGGER.info("Registering stats...");
 	}
 }

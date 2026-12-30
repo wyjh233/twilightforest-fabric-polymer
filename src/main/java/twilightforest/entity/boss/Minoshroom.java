@@ -92,6 +92,10 @@ public class Minoshroom extends BaseTFBoss implements ITFCharger {
 		this.getEntityData().set(GROUND_ATTACK, flag);
 	}
 
+	public int getGroundAttackChargeDuration() {
+		return this.getEntityData().get(GROUND_CHARGE);
+	}
+
 	public static AttributeSupplier.Builder registerAttributes() {
 		return Minotaur.registerAttributes()
 			.add(Attributes.MAX_HEALTH, 120.0D)

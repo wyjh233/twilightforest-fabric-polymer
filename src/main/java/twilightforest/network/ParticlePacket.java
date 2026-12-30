@@ -64,7 +64,11 @@ public class ParticlePacket implements CustomPacketPayload {
 		this.queuedParticles.add(new QueuedParticle(particleOptions, overrideLimiter, alwaysShow, xyz.x, xyz.y, xyz.z, xyz2.x, xyz2.y, xyz2.z));
 	}
 
-	private record QueuedParticle(ParticleOptions particleOptions, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z, double x2,
+	public List<QueuedParticle> queuedParticles() {
+		return this.queuedParticles;
+	}
+
+	public record QueuedParticle(ParticleOptions particleOptions, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z, double x2,
 								  double y2, double z2) {
 	}
 

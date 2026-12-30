@@ -367,6 +367,9 @@ public class HydraHeadContainer {
 			this.setHeadFacing();
 			this.executeAttacks();
 			this.playSounds();
+			if (this.hydra.level() instanceof ServerLevel serverLevel) {
+				this.sendServerMouthParticles(serverLevel);
+			}
 		} else {
 			this.addMouthParticles();
 		}
@@ -520,6 +523,39 @@ public class HydraHeadContainer {
 			this.targetX += vect.x() * distance;
 			this.targetY += vect.y() * distance;
 			this.targetZ += vect.z() * distance;
+		}
+	}
+
+	private void sendServerMouthParticles(ServerLevel serverLevel) {
+		State state = this.headEntity.getState();
+		if (state != State.FLAME_BEGINNING && state != State.FLAMING
+			&& state != State.BITE_BEGINNING && state != State.BITE_READY
+			&& state != State.MORTAR_BEGINNING) {
+			return;
+		}
+		Vec3 look = this.headEntity.getLookAngle();
+		double dist = 3.5D;
+		double px = this.headEntity.getX() + look.x() * dist;
+		double py = this.headEntity.getY() + 1.0D + look.y() * dist;
+		double pz = this.headEntity.getZ() + look.z() * dist;
+		var rand = serverLevel.getRandom();
+
+		if (state == State.FLAME_BEGINNING && this.headEntity.tickCount % 2 == 0) {
+			serverLevel.sendParticles(ParticleTypes.FLAME, px, py, pz, 2, 0.35D, 0.35D, 0.35D, 0.02D);
+			serverLevel.sendParticles(ParticleTypes.SMOKE, px, py, pz, 2, 0.35D, 0.35D, 0.35D, 0.02D);
+		} else if (state == State.FLAMING) {
+			for (int i = 0; i < 3; i++) {
+				double spread = 5.0D + rand.nextDouble() * 2.5D;
+				double velocity = (FLAME_PARTICLE_AVERAGE_SPEED + (rand.nextDouble() * 2.0D - 1.0D) * FLAME_PARTICLE_SPEED_DEVIATION) * 0.45D;
+				double dx = (look.x() + rand.nextGaussian() * 0.0075D * spread) * velocity;
+				double dy = (look.y() + rand.nextGaussian() * 0.0075D * spread) * velocity;
+				double dz = (look.z() + rand.nextGaussian() * 0.0075D * spread) * velocity;
+				serverLevel.sendParticles(ParticleTypes.FLAME, px, py, pz, 0, dx, dy, dz, 1.0D);
+			}
+		} else if ((state == State.BITE_BEGINNING || state == State.BITE_READY) && this.headEntity.tickCount % 2 == 0) {
+			serverLevel.sendParticles(ParticleTypes.SPLASH, px, py, pz, 2, 0.35D, 0.35D, 0.35D, 0.02D);
+		} else if (state == State.MORTAR_BEGINNING && this.headEntity.tickCount % 2 == 0) {
+			serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, px, py, pz, 2, 0.35D, 0.35D, 0.35D, 0.02D);
 		}
 	}
 

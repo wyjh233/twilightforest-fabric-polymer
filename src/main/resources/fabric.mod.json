@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "twilightforest",
-  "version": "4.11",
-  "environment": "*",
+  "version": "4.11.0+polymer.1",
+  "environment": "server",
   "entrypoints": {
     "jei_mod_plugin": [
       "twilightforest.compat.jei.JEICompat"
@@ -18,6 +18,9 @@
     ],
     "client": [
       "twilightforest.TFClient"
+    ],
+    "server": [
+      "twilightforest.compat.polymer.TFPolymer"
     ],
     "main": [
       "twilightforest.TFCommon"
@@ -39,8 +42,8 @@
     "jei": "*",
     "jade": "*"
   },
-  "name": "The Twilight Forest",
-  "description": "An enchanted forest dimension.",
+  "name": "The Twilight Forest (Polymer Server-Side)",
+  "description": "Unofficial server-side Polymer adaptation of The Twilight Forest for pure vanilla Minecraft 26.3 clients.",
   "authors": [
     "Benimatic",
     "AtomicBlom",
@@ -54,10 +57,13 @@
     "jodlodi",
     "SleepyHorse"
   ],
+  "contributors": [
+    "wyjh233"
+  ],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest",
-    "sources": "https://github.com/TeamTwilight/twilightforest-fabric",
-    "issues": "https://github.com/TeamTwilight/twilightforest-fabric/issues"
+    "homepage": "https://github.com/wyjh233/twilightforest-fabric-polymer",
+    "sources": "https://github.com/wyjh233/twilightforest-fabric-polymer",
+    "issues": "https://github.com/wyjh233/twilightforest-fabric-polymer/issues"
   },
   "license": "GNU LESSER GENERAL PUBLIC LICENSE Version 2.1",
   "icon": "twilightforest_icon.png"

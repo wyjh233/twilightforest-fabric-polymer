@@ -28,6 +28,30 @@ public class TravellersGogglesItem extends TravellersArmorItem {
 	}
 
 	@Override
+	public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, Player player, net.minecraft.world.InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (!player.isSecondaryUseActive() && canObserve(stack)) {
+			player.startUsingItem(hand);
+			return net.minecraft.world.InteractionResult.CONSUME;
+		}
+		return super.use(level, player, hand);
+	}
+
+	public static boolean canObserve(ItemStack stack) {
+		return stack.has(TFDataComponents.ZOOM_ABILITY_MODIFIER.value()) && stack.getDamageValue() < stack.getMaxDamage();
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+		return canObserve(stack) ? 72000 : super.getUseDuration(stack, user);
+	}
+
+	@Override
+	public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+		return canObserve(stack) ? net.minecraft.world.item.ItemUseAnimation.SPYGLASS : super.getUseAnimation(stack);
+	}
+
+	@Override
 	public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
 		TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
 		return !display.hideTooltip()

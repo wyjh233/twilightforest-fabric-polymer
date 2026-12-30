@@ -30,6 +30,10 @@ public abstract class TFBossBarPacket implements CustomPacketPayload {
 		buf.writeUUID(this.id);
 	}
 
+	public UUID getId() {
+		return this.id;
+	}
+
 	public static class AddTFBossBarPacket extends TFBossBarPacket {
 		private final Component name;
 		private final float progress;
@@ -74,6 +78,14 @@ public abstract class TFBossBarPacket implements CustomPacketPayload {
 			buf.writeEnum(this.overlay);
 			buf.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
 		}
+
+		public Component getName() { return this.name; }
+		public float getProgress() { return this.progress; }
+		public int getColor() { return this.color; }
+		public BossEvent.BossBarOverlay getOverlay() { return this.overlay; }
+		public boolean shouldDarkenScreen() { return this.darkenScreen; }
+		public boolean shouldPlayMusic() { return this.playMusic; }
+		public boolean shouldCreateWorldFog() { return this.createWorldFog; }
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
@@ -123,6 +135,9 @@ public abstract class TFBossBarPacket implements CustomPacketPayload {
 			buf.writeEnum(this.overlay);
 			buf.writeBoolean(this.allowLerp);
 		}
+
+		public int getColor() { return this.color; }
+		public BossEvent.BossBarOverlay getOverlay() { return this.overlay; }
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

@@ -21,7 +21,7 @@ public class MoonwormBlockEntity extends BlockEntity {
 	}
 
 	public static void tick(Level level, BlockPos pos, BlockState state, MoonwormBlockEntity te) {
-		if (level.isClientSide()) {
+		if (!level.isClientSide()) {
 			if (te.currentYaw == -1) {
 				te.currentYaw = level.getRandom().nextInt(4) * 90;
 			}

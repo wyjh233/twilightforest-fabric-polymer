@@ -32,29 +32,8 @@ public record UncraftingGuiPacket(int operationType) implements CustomPacketPayl
 			ctx.enqueueWork(() -> {
 				AbstractContainerMenu container = ctx.player().containerMenu;
 
-				if (container instanceof UncraftingMenu uncrafting) {
-					switch (message.operationType()) {
-						case 0 -> uncrafting.unrecipeInCycle++;
-						case 1 -> uncrafting.unrecipeInCycle--;
-						case 2 -> {
-							if (!TFCommon.config().getDisableIngredientSwitching()) {
-								uncrafting.ingredientsInCycle++;
-							}
-						}
-						case 3 -> {
-							if (!TFCommon.config().getDisableIngredientSwitching()) {
-								uncrafting.ingredientsInCycle--;
-							}
-						}
-						case 4 -> uncrafting.recipeInCycle++;
-						case 5 -> uncrafting.recipeInCycle--;
-					}
-
-					if (message.operationType() < 4)
-						uncrafting.slotsChanged(uncrafting.tinkerInput);
-
-					if (message.operationType() >= 4)
-						uncrafting.slotsChanged(uncrafting.getCraftSlots());
+				if (container instanceof UncraftingMenu uncrafting && message.operationType() >= 0 && message.operationType() <= 5) {
+					uncrafting.cycleOperation(message.operationType());
 				}
 			});
 		}

@@ -56,6 +56,14 @@ public class AreaProtectionPacket implements CustomPacketPayload {
 		buf.writeVarIntArray(this.entityIds);
 	}
 
+	public List<BoundingBox> getBoxes() {
+		return this.sbb;
+	}
+
+	public BlockPos getPos() {
+		return this.pos;
+	}
+
 	@Override
 	public Type<? extends CustomPacketPayload> type() {
 		return TYPE;

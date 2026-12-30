@@ -102,6 +102,15 @@ public abstract class SinisterSpawnerLogic extends BaseSpawner implements OwnedS
 	@Override
 	public void serverTick(ServerLevel serverLevel, BlockPos blockEntityPos) {
 		if (this.isNearPlayer(serverLevel, blockEntityPos)) {
+			if (!this.particleOptions.isEmpty() && serverLevel.getGameTime() % 6 == 0) {
+				RandomSource rand = serverLevel.getRandom();
+				double pX = blockEntityPos.getX() + rand.nextDouble();
+				double pY = blockEntityPos.getY() + rand.nextDouble();
+				double pZ = blockEntityPos.getZ() + rand.nextDouble();
+				for (ParticleOptions particle : this.particleOptions) {
+					serverLevel.sendParticles(particle, pX, pY, pZ, 1, 0.0, 0.0, 0.0, 0.0);
+				}
+			}
 			if (this.countNextToSpawn < 1) {
 				this.countNextToSpawn = serverLevel.getRandom().nextInt(1 + Math.max(0, this.spawnCount));
 			}

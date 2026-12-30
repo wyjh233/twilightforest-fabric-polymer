@@ -36,19 +36,13 @@ public class AntibuilderBlockEntity extends BlockEntity {
 		if (te.anyPlayerInRange(level, pos)) {
 			te.tickCount++;
 
-			if (level.isClientSide()) {
-				double x = pos.getX() + level.getRandom().nextFloat();
-				double y = pos.getY() + level.getRandom().nextFloat();
-				double z = pos.getZ() + level.getRandom().nextFloat();
-				level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0D, 0.0D, 0.0D);
-
-				// occasionally make a little red dust line to outline our radius
-				if (te.rand.nextInt(10) == 0) {
-					te.makeRandomOutline(level, pos);
-					te.makeRandomOutline(level, pos);
-					te.makeRandomOutline(level, pos);
+			if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+				if (te.tickCount % 6 == 0) {
+					serverLevel.sendParticles(DustParticleOptions.REDSTONE, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 2, 0.4D, 0.4D, 0.4D, 0.0D);
 				}
-			} else {
+				if (te.tickCount % 20 == 0) {
+					te.makeRandomOutline(serverLevel, pos);
+				}
 
 				// new plan, take a snapshot of the world when we are first activated, and then rapidly revert changes
 				if (te.blockData == null && level.hasChunksAt(pos.offset(-AntibuilderBlockEntity.RADIUS, -AntibuilderBlockEntity.RADIUS, -AntibuilderBlockEntity.RADIUS), pos.offset(AntibuilderBlockEntity.RADIUS, AntibuilderBlockEntity.RADIUS, AntibuilderBlockEntity.RADIUS))) {
@@ -172,15 +166,16 @@ public class AntibuilderBlockEntity extends BlockEntity {
 	}
 
 	private void drawParticleLine(Level level, double srcX, double srcY, double srcZ, double destX, double destY, double destZ) {
+		if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
 		// make particle trail
-		int particles = 16;
+		int particles = 8;
 		for (int i = 0; i < particles; i++) {
 			double trailFactor = i / (particles - 1.0D);
 
-			double tx = srcX + (destX - srcX) * trailFactor + this.rand.nextFloat() * 0.005;
-			double ty = srcY + (destY - srcY) * trailFactor + this.rand.nextFloat() * 0.005;
-			double tz = srcZ + (destZ - srcZ) * trailFactor + this.rand.nextFloat() * 0.005;
-			level.addParticle(DustParticleOptions.REDSTONE, tx, ty, tz, 0, 0, 0);
+			double tx = srcX + (destX - srcX) * trailFactor;
+			double ty = srcY + (destY - srcY) * trailFactor;
+			double tz = srcZ + (destZ - srcZ) * trailFactor;
+			serverLevel.sendParticles(DustParticleOptions.REDSTONE, tx, ty, tz, 1, 0.01D, 0.01D, 0.01D, 0.0D);
 		}
 	}
 

@@ -77,7 +77,7 @@ public class UncraftingTableBlock extends Block implements TooltipBlock {
 
 	@Override
 	public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-		return new SimpleMenuProvider((id, inv, player) -> new UncraftingMenu(id, inv, player.level(), ContainerLevelAccess.create(level, pos)),
+		return new SimpleMenuProvider((id, inv, player) -> new twilightforest.compat.polymer.TFVanillaUncraftingMenu(id, inv, player.level(), ContainerLevelAccess.create(level, pos)),
 			Component.translatable("container.twilightforest.uncrafting_table"));
 	}
 

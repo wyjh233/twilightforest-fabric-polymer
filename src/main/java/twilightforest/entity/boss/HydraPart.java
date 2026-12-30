@@ -73,15 +73,26 @@ public abstract class HydraPart extends TFPart<Hydra> {
 		if (this.markedDead)
 			this.deathTime++;
 
-		if (this.markedDead && this.isActive() && this.level().isClientSide()) {
+		if (this.markedDead && this.isActive()) {
 			float width = this.getBbWidth();
 			float height = this.getBbHeight();
-			for (int k = 0; k < 10; k++) {
-				this.level().addParticle(this.random.nextInt(5) == 0 ? ParticleTypes.EXPLOSION : ParticleTypes.POOF,
-					(this.getX() + this.random.nextFloat() * width),
-					this.getY() + this.random.nextFloat() * height,
-					(this.getZ() + this.random.nextFloat() * width),
-					this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D);
+			if (this.level() instanceof ServerLevel serverLevel) {
+				// 服务端同步断头逐节爆破的爆炸与白烟粒子，让纯原版客户端也能看到完整断头演出。
+				if (this.deathTime == 1 || this.deathTime % 4 == 0) {
+					double cx = this.getX();
+					double cy = this.getY() + height * 0.5D;
+					double cz = this.getZ();
+					serverLevel.sendParticles(ParticleTypes.EXPLOSION, cx, cy, cz, 1, width * 0.35D, height * 0.35D, width * 0.35D, 0.0D);
+					serverLevel.sendParticles(ParticleTypes.POOF, cx, cy, cz, 4, width * 0.4D, height * 0.4D, width * 0.4D, 0.03D);
+				}
+			} else if (this.level().isClientSide()) {
+				for (int k = 0; k < 10; k++) {
+					this.level().addParticle(this.random.nextInt(5) == 0 ? ParticleTypes.EXPLOSION : ParticleTypes.POOF,
+						(this.getX() + this.random.nextFloat() * width),
+						this.getY() + this.random.nextFloat() * height,
+						(this.getZ() + this.random.nextFloat() * width),
+						this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D, this.random.nextGaussian() * 0.02D);
+				}
 			}
 		}
 

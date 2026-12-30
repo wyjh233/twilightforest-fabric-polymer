@@ -99,7 +99,10 @@ public final class WorldUtil {
 	 * Inclusive of edges
 	 */
 	public static Iterable<BlockPos> getAllInBB(AABB bb) {
-		return BlockPos.betweenClosed((int) bb.minX, (int) bb.minY, (int) bb.minZ, (int) bb.maxX, (int) bb.maxY, (int) bb.maxZ);
+		return BlockPos.betweenClosed(
+			Mth.floor(bb.minX), Mth.floor(bb.minY), Mth.floor(bb.minZ),
+			Mth.floor(bb.maxX), Mth.floor(bb.maxY), Mth.floor(bb.maxZ)
+		);
 	}
 
 	public static BlockPos randomOffset(RandomSource random, BlockPos pos, int range) {

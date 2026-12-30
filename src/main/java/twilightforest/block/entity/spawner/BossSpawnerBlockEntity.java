@@ -32,15 +32,12 @@ public abstract class BossSpawnerBlockEntity<T extends Mob & EnforcedHomePoint> 
 		if (te.spawnedBoss || !te.anyPlayerInRange(level)) {
 			return;
 		}
-		if (level.isClientSide()) {
-			// particles
-			double rx = pos.getX() + level.getRandom().nextFloat();
-			double ry = pos.getY() + level.getRandom().nextFloat();
-			double rz = pos.getZ() + level.getRandom().nextFloat();
-			level.addParticle(te.getSpawnerParticle(), rx, ry, rz, 0.0D, 0.0D, 0.0D);
-		} else {
+		if (level instanceof ServerLevel serverLevel) {
+			if (level.getGameTime() % 4 == 0) {
+				serverLevel.sendParticles(te.getSpawnerParticle(), pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 2, 0.4D, 0.4D, 0.4D, 0.0D);
+			}
 			if (level.getDifficulty() != Difficulty.PEACEFUL) {
-				if (te.spawnMyBoss((ServerLevel) level)) {
+				if (te.spawnMyBoss(serverLevel)) {
 					level.destroyBlock(pos, false);
 					te.spawnedBoss = true;
 				}

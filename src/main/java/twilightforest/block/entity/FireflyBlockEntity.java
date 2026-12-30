@@ -23,7 +23,7 @@ public class FireflyBlockEntity extends BlockEntity {
 	}
 
 	public static void tick(Level level, BlockPos pos, BlockState state, FireflyBlockEntity te) {
-		if (level.isClientSide()) {
+		if (!level.isClientSide()) {
 			if (te.anyPlayerInRange() && level.getRandom().nextInt(20) == 0) {
 				te.spawnParticles();
 			}
@@ -79,6 +79,6 @@ public class FireflyBlockEntity extends BlockEntity {
 		double rz = this.getBlockPos().getZ() + this.getLevel().getRandom().nextFloat();
 		// ModLoader.getMinecraftInstance().effectRenderer.addEffect(fireflyfx);
 		// ^ keeping here only for pure lolz
-		this.getLevel().addParticle(TFParticleType.FIREFLY.value(), rx, ry, rz, 0, 0, 0);
+		((net.minecraft.server.level.ServerLevel) this.getLevel()).sendParticles(TFParticleType.FIREFLY.value(), rx, ry, rz, 1, 0, 0, 0, 0);
 	}
 }
