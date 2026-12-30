@@ -1,5 +1,7 @@
 # The Twilight Forest — Polymer Server-Side Edition
 
+[![CI](https://github.com/wyjh233/twilightforest-fabric-polymer/actions/workflows/ci.yml/badge.svg?branch=polymer-26.3)](https://github.com/wyjh233/twilightforest-fabric-polymer/actions/workflows/ci.yml)
+
 > **非官方服务端 Polymer 适配分叉** | **Unofficial Server-Side Polymer Fork**
 >
 > 基于 [TeamTwilight/twilightforest-fabric](https://github.com/TeamTwilight/twilightforest-fabric)（Minecraft `26.3`）与 [Polymer](https://github.com/Patbox/polymer)（`0.18.8+26.3`）构建。  

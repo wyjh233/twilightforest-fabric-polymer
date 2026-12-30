@@ -294,8 +294,8 @@ tasks.register('generateModJson', FabricModJsonV1Task) {
 	json {
 		modId = "twilightforest"
 		version = "${project.version}"
-		name = "The Twilight Forest"
-		description = "An enchanted forest dimension."
+		name = "The Twilight Forest (Polymer Server-Side)"
+		description = "Unofficial server-side Polymer adaptation of The Twilight Forest for pure vanilla Minecraft 26.3 clients."
 		author("Benimatic")
 		author("AtomicBlom")
 		author("Drullkus")
@@ -307,10 +307,11 @@ tasks.register('generateModJson', FabricModJsonV1Task) {
 		author("GizmoTheMoonPig")
 		author("jodlodi")
 		author("SleepyHorse")
+		contributor("wyjh233")
 		contactInformation = [
-			homepage: "https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest",
-			sources : "https://github.com/TeamTwilight/twilightforest-fabric",
-			issues  : "https://github.com/TeamTwilight/twilightforest-fabric/issues"
+			homepage: "https://github.com/wyjh233/twilightforest-fabric-polymer",
+			sources : "https://github.com/wyjh233/twilightforest-fabric-polymer",
+			issues  : "https://github.com/wyjh233/twilightforest-fabric-polymer/issues"
 		]
 		licenses = ["GNU LESSER GENERAL PUBLIC LICENSE Version 2.1"]
 		icon("twilightforest_icon.png")

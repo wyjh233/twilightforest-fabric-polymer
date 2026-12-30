@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - polymer-26.3
+  pull_request:
+    branches:
+      - polymer-26.3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Export Models & Test (MC 26.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Export Polymer models, run tests & build universal JAR
+        run: ./gradlew test shadowJar --no-daemon --console=plain
+
+      - name: Verify universal JAR artifact
+        run: |
+          shopt -s nullglob
+          jars=(build/libs/*-universal.jar)
+          if [ ${#jars[@]} -eq 0 ]; then
+            echo "No universal JAR generated in build/libs/" >&2
+            exit 1
+          fi
+          ls -lh "${jars[@]}"
+
+      - name: Upload JUnit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/reports/tests/test/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload universal JAR build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: twilightforest-polymer-26.3-universal
+          path: build/libs/*-universal.jar
+          retention-days: 14
+          if-no-files-found: error
